@@ -116,7 +116,7 @@ fun SmsInboxScreen(
                     OutlinedTextField(
                         value = senderInput,
                         onValueChange = { senderInput = it },
-                        label = { Text("اسم المرسل (مثال: ABK, HDB, BDC, CAE, BankNXT)") },
+                        label = { Text("اسم المرسل (مثال: 8159, ABK, HDB, BDC, CAE, BankNXT)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )

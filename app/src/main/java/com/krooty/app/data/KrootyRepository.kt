@@ -314,7 +314,8 @@ class KrootyRepository(private val context: Context) {
             Triple("HDB", "عميلنا العزيز، تم إصدار كشف حساب بطاقة الائتمان المنتهية بـ 7714 بمبلغ مستحق 5,200.00 ج.م والحد الأدنى 260.00 ج.م وتاريخ الاستحقاق ${today.plusDays(5)}.", 5),
             Triple("BDC", "Banque du Caire: Credit Card ****3309 total amount due EGP 12,780.50, min payment EGP 639.00 due on ${today.plusDays(9)}. Please pay on time.", 9),
             Triple("CAE", "Credit Agricole: Your card ending 9021 statement is issued. Total due: EGP 3,900.00. Minimum due: EGP 195.00. Due before ${today.plusDays(14)}.", 14),
-            Triple("BankNXT", "بنك نكست: إجمالي المبلغ المستحق لبطاقتك رقم 6140 هو 6,150.00 ج.م، الحد الأدنى للسداد 307.50 ج.م، آخر موعد للسداد ${today.minusDays(1)}.", -1)
+            Triple("BankNXT", "بنك نكست: إجمالي المبلغ المستحق لبطاقتك رقم 6140 هو 6,150.00 ج.م، الحد الأدنى للسداد 307.50 ج.م، آخر موعد للسداد ${today.minusDays(1)}.", -1),
+            Triple("8159", "ADCB: Your credit card ending with 5520 total amount due EGP 4,320.00, min due EGP 216.00. Due date is ${today.plusDays(6)}.", 6)
         )
         for ((sender, body, offsetDays) in samples) {
             ingestSms(

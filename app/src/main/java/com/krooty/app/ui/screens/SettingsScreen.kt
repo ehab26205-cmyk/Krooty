@@ -58,6 +58,8 @@ fun SettingsScreen(
     onToggleFollowUp: (Boolean) -> Unit,
     onToggleAutoPaid: (Boolean) -> Unit,
     onToggleNotifyNewSms: (Boolean) -> Unit,
+    onToggleScanFromMonthStart: (Boolean) -> Unit,
+    onScanLast60Days: () -> Unit,
     onAddCustomAlias: (alias: String, bankId: String) -> Unit,
     onRemoveCustomAlias: (alias: String) -> Unit,
     onSendTestNotification: () -> Unit,
@@ -144,6 +146,13 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SwitchRow(
+                        title = "رصد الرسايل من يوم 1 في الشهر",
+                        subtitle = "يبحث افتراضياً بدايةً من أول يوم في الشهر الحالي عشان ما يجمعش كشوف قديمة",
+                        checked = settings.scanFromMonthStart,
+                        onCheckedChange = onToggleScanFromMonthStart
+                    )
+                    HorizontalDivider()
+                    SwitchRow(
                         title = "تنبيه متابعة لو لسه ما سددتش",
                         subtitle = "يبعتلك تذكير يومي لو تاريخ الاستحقاق عدى وانت ما أكدتش السداد",
                         checked = settings.followUpIfUnpaid,
@@ -163,6 +172,10 @@ fun SettingsScreen(
                         checked = settings.notifyOnNewSms,
                         onCheckedChange = onToggleNotifyNewSms
                     )
+                    HorizontalDivider()
+                    OutlinedButton(onClick = onScanLast60Days, modifier = Modifier.fillMaxWidth()) {
+                        Text("فحص آخر 60 يوم (للكشوف القديمة عند الحاجة)")
+                    }
                 }
             }
         }

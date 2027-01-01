@@ -144,4 +144,55 @@ class BankSmsParserTest {
         assertEquals("hdb", result.bank?.id)
         assertEquals(2500.0, result.amountDue!!, 0.01)
     }
+
+    @Test
+    fun parsesAdcbFromSender8159English() {
+        val result = BankSmsParser.parse(
+            sender = "8159",
+            body = "Your credit card ending with 5520 total amount due EGP 4,320.00, min due EGP 216.00. Due date is 25/01/2027.",
+            receivedDate = LocalDate.of(2027, 1, 2)
+        )
+        assertEquals(ParsedSmsType.STATEMENT, result.type)
+        assertEquals("adcb", result.bank?.id)
+        assertEquals("5520", result.cardLast4)
+        assertEquals(4320.0, result.amountDue!!, 0.01)
+        assertEquals(216.0, result.minimumDue!!, 0.01)
+        assertEquals(LocalDate.of(2027, 1, 25), result.dueDate)
+    }
+
+    @Test
+    fun parsesAdcbFromSender8159Arabic() {
+        val result = BankSmsParser.parse(
+            sender = "8159",
+            body = "تم إصدار كشف حساب بطاقتك المنتهية بـ 1234 بمبلغ مستحق 3,100.00 ج.م والحد الأدنى 155.00 ج.م وتاريخ الاستحقاق 22/01/2027.",
+            receivedDate = LocalDate.of(2027, 1, 1)
+        )
+        assertEquals(ParsedSmsType.STATEMENT, result.type)
+        assertEquals("adcb", result.bank?.id)
+        assertEquals("1234", result.cardLast4)
+        assertEquals(3100.0, result.amountDue!!, 0.01)
+        assertEquals(155.0, result.minimumDue!!, 0.01)
+        assertEquals(LocalDate.of(2027, 1, 22), result.dueDate)
+    }
+
+    @Test
+    fun doesNotMisidentifyCardEnding8159AsAdcb() {
+        val result = BankSmsParser.parse(
+            sender = "CIB",
+            body = "Your credit card ending with 8159 total amount due EGP 2,000.00 due date 25/01/2027.",
+            receivedDate = LocalDate.of(2027, 1, 2)
+        )
+        assertEquals("cib", result.bank?.id)
+        assertEquals("8159", result.cardLast4)
+    }
+
+    @Test
+    fun resolvesMonthStartAsDayOne() {
+        val start = SmsInboxScanner.resolveScanStartDate(
+            fromMonthStart = true,
+            customStartDay = 1,
+            today = LocalDate.of(2027, 1, 18)
+        )
+        assertEquals(LocalDate.of(2027, 1, 1), start)
+    }
 }

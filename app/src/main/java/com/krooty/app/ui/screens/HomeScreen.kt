@@ -263,7 +263,7 @@ fun HomeScreen(
                 PermissionCard(
                     icon = Icons.Outlined.Sms,
                     title = "فعّل إذن قراءة رسائل البنك",
-                    description = "عشان نعرف تلقائي المبلغ المستحق وتاريخ الاستحقاق من رسايل ABK وHDB وBDC وكريدي أجريكول وبنك نكست. كل البيانات بتتحلل على موبايلك فقط بدون إنترنت.",
+                    description = "عشان نرصد تلقائي المبلغ المستحق وتاريخ الاستحقاق من يوم 1 في الشهر لرسايل ABK وHDB وBDC وكريدي أجريكول وبنك نكست وADCB (8159). كل البيانات بتتحلل على موبايلك فقط بدون إنترنت.",
                     buttonLabel = "السماح بقراءة الرسايل",
                     accentColor = EmeraldPrimary,
                     onClick = onRequestSmsPermission
@@ -582,7 +582,7 @@ private fun EmptyHomeState(
                     }
                 }
                 TextButton(onClick = onLoadSampleClick) {
-                    Text("تحميل أمثلة لكروت ABK وHDB وBDC وCAE وNXT")
+                    Text("تحميل أمثلة لكروت ABK وHDB وBDC وCAE وNXT وADCB")
                 }
             }
         }

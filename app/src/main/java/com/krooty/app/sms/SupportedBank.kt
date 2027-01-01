@@ -74,6 +74,17 @@ object SupportedBanks {
             ),
             isPrimary = true
         ),
+        BankDefinition(
+            id = "adcb",
+            nameAr = "بنك أبوظبي التجاري (ADCB)",
+            shortCode = "ADCB",
+            colorHex = 0xFF9B1C1C,
+            aliases = listOf(
+                "8159", "ADCB", "ADCB-EG", "ADCB_EG", "ADCBEGYPT", "ADCB EGYPT",
+                "ABU DHABI COMMERCIAL", "أبوظبي التجاري", "ابوظبي التجاري", "ابو ظبي التجاري"
+            ),
+            isPrimary = true
+        ),
         // Additional Egyptian banks supported out of the box
         BankDefinition(
             id = "nbe",
@@ -178,12 +189,13 @@ object SupportedBanks {
             }
         }
 
-        // 3. Fallback: match bank name inside message body
+        // 3. Fallback: match bank name inside message body (skip numeric-only sender codes like 8159
+        //    so a card ending in 8159 from another bank is never misidentified as ADCB)
         for (bank in all) {
             if (bank.id == "other") continue
             for (alias in bank.aliases) {
                 val up = alias.uppercase()
-                if (up.length >= 3) {
+                if (up.length >= 3 && !up.all { it.isDigit() }) {
                     val boundaryRegex = Regex("(^|[^A-Z0-9])${Regex.escape(up)}([^A-Z0-9]|$)")
                     if (boundaryRegex.containsMatchIn(cleanBody) || body.contains(alias, ignoreCase = true)) {
                         return bank

@@ -6,25 +6,71 @@ import com.krooty.app.data.KrootyRepository
 import com.krooty.app.reminder.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
 
 data class SmsScanSummary(
     val totalRead: Int,
     val newStatements: Int,
-    val autoMarkedPaid: Int
+    val autoMarkedPaid: Int,
+    val startDate: LocalDate
 )
 
 object SmsInboxScanner {
 
     /**
-     * Scans the device SMS inbox for the last [daysBack] days in chronological order
-     * so statement messages are processed before subsequent payment confirmations.
+     * Computes epoch millis for 00:00:00 on day 1 of the month containing [today].
+     */
+    fun currentMonthStartMillis(
+        today: LocalDate = LocalDate.now(),
+        zoneId: ZoneId = ZoneId.systemDefault()
+    ): Long {
+        return today.withDayOfMonth(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+    }
+
+    /**
+     * Computes the exact scan start date based on user preference (default: day 1 of the current month).
+     */
+    fun resolveScanStartDate(
+        fromMonthStart: Boolean,
+        customStartDay: Int = 1,
+        today: LocalDate = LocalDate.now()
+    ): LocalDate {
+        if (!fromMonthStart) {
+            return today.minusDays(60)
+        }
+        val clampedDay = customStartDay.coerceIn(1, 28)
+        val candidate = today.withDayOfMonth(clampedDay)
+        return if (candidate.isAfter(today)) {
+            val prev = today.minusMonths(1)
+            prev.withDayOfMonth(clampedDay.coerceAtMost(prev.lengthOfMonth()))
+        } else {
+            candidate
+        }
+    }
+
+    /**
+     * Scans the device SMS inbox starting from [startDate] (defaults to day 1 of the current month)
+     * in chronological order so statement messages are processed before subsequent payment confirmations.
      */
     suspend fun scanInbox(
         context: Context,
-        daysBack: Int = 180
+        fromMonthStart: Boolean? = null,
+        daysBackOverride: Int? = null
     ): SmsScanSummary = withContext(Dispatchers.IO) {
         val repo = KrootyRepository(context)
-        val cutoffMillis = System.currentTimeMillis() - daysBack.toLong() * 86_400_000L
+        val today = LocalDate.now()
+        val zoneId = ZoneId.systemDefault()
+
+        val startDate = when {
+            daysBackOverride != null -> today.minusDays(daysBackOverride.toLong())
+            else -> resolveScanStartDate(
+                fromMonthStart = fromMonthStart ?: repo.prefs.scanFromMonthStart,
+                customStartDay = repo.prefs.scanStartDay,
+                today = today
+            )
+        }
+        val cutoffMillis = startDate.atStartOfDay(zoneId).toInstant().toEpochMilli()
 
         val messages = mutableListOf<Triple<String, String, Long>>()
         val projection = arrayOf(
@@ -57,7 +103,7 @@ object SmsInboxScanner {
                 }
             }
         } catch (_: SecurityException) {
-            return@withContext SmsScanSummary(0, 0, 0)
+            return@withContext SmsScanSummary(0, 0, 0, startDate)
         }
 
         var newStatements = 0
@@ -79,7 +125,8 @@ object SmsInboxScanner {
         SmsScanSummary(
             totalRead = messages.size,
             newStatements = newStatements,
-            autoMarkedPaid = autoPaid
+            autoMarkedPaid = autoPaid,
+            startDate = startDate
         )
     }
 }

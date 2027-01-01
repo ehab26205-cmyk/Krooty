@@ -67,6 +67,7 @@ object Formatters {
             "bdc" -> "BDC"
             "cae" -> "CAE"
             "nxt" -> "NXT"
+            "adcb" -> "ADCB"
             "nbe" -> "NBE"
             "bm" -> "BM"
             "cib" -> "CIB"

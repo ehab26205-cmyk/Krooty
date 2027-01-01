@@ -13,6 +13,7 @@ import com.krooty.app.sms.BankSmsParser
 import com.krooty.app.sms.ParsedSmsResult
 import com.krooty.app.sms.SmsInboxScanner
 import com.krooty.app.sms.SupportedBanks
+import com.krooty.app.util.Formatters
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,8 @@ data class SettingsUiState(
     val followUpIfUnpaid: Boolean = true,
     val autoMarkPaidFromSms: Boolean = true,
     val notifyOnNewSms: Boolean = true,
+    val scanFromMonthStart: Boolean = true,
+    val scanStartDay: Int = 1,
     val lastSmsScanMillis: Long = 0L,
     val customAliases: Map<String, String> = emptyMap()
 )
@@ -65,6 +68,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         followUpIfUnpaid = prefs.followUpIfUnpaid,
         autoMarkPaidFromSms = prefs.autoMarkPaidFromSms,
         notifyOnNewSms = prefs.notifyOnNewSms,
+        scanFromMonthStart = prefs.scanFromMonthStart,
+        scanStartDay = prefs.scanStartDay,
         lastSmsScanMillis = prefs.lastSmsScanMillis,
         customAliases = prefs.getCustomAliases()
     )
@@ -73,18 +78,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _feedbackMessage.value = null
     }
 
-    fun scanSmsInbox(daysBack: Int = 180) {
+    fun scanSmsInbox(daysBackOverride: Int? = null) {
         if (_isScanning.value) return
         viewModelScope.launch {
             _isScanning.value = true
             try {
-                val summary = SmsInboxScanner.scanInbox(getApplication(), daysBack = daysBack)
+                val summary = SmsInboxScanner.scanInbox(
+                    context = getApplication(),
+                    daysBackOverride = daysBackOverride
+                )
+                val startText = Formatters.formatArabicDate(summary.startDate)
                 _settings.value = loadSettings()
                 _feedbackMessage.value = when {
-                    summary.totalRead == 0 -> "مفيش رسائل اتقرت — اتأكد إن إذن قراءة الرسايل مفعّل."
+                    summary.totalRead == 0 ->
+                        "مفيش رسائل اتقرت بدايةً من $startText — اتأكد من إذن قراءة الرسايل أو جرّب فحص آخر 60 يوم من الإعدادات."
                     summary.newStatements > 0 || summary.autoMarkedPaid > 0 ->
-                        "تم فحص ${summary.totalRead} رسالة: رصدنا ${summary.newStatements} كشف جديد و${summary.autoMarkedPaid} عملية سداد."
-                    else -> "تم فحص ${summary.totalRead} رسالة — كل الاستحقاقات محدثة بالفعل."
+                        "تم فحص ${summary.totalRead} رسالة من $startText: رصدنا ${summary.newStatements} كشف جديد و${summary.autoMarkedPaid} عملية سداد."
+                    else ->
+                        "تم فحص ${summary.totalRead} رسالة من $startText — كل الاستحقاقات محدثة."
                 }
             } finally {
                 _isScanning.value = false
@@ -191,7 +202,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun loadSampleData() {
         viewModelScope.launch {
             repo.loadSampleEgyptianCards()
-            _feedbackMessage.value = "تم تحميل أمثلة لكروتك الخمسة (ABK, HDB, BDC, CAE, NXT)"
+            _feedbackMessage.value = "تم تحميل أمثلة لكروتك الستة (ABK, HDB, BDC, CAE, NXT, ADCB)"
         }
     }
 
@@ -235,6 +246,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setNotifyOnNewSms(enabled: Boolean) {
         prefs.notifyOnNewSms = enabled
+        _settings.value = loadSettings()
+    }
+
+    fun setScanFromMonthStart(enabled: Boolean) {
+        prefs.scanFromMonthStart = enabled
         _settings.value = loadSettings()
     }
 

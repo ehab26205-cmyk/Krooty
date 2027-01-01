@@ -46,6 +46,14 @@ class AppPreferences(context: Context) {
         get() = prefs.getLong(KEY_LAST_SMS_SCAN, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_SMS_SCAN, value).apply()
 
+    var scanFromMonthStart: Boolean
+        get() = prefs.getBoolean(KEY_SCAN_FROM_MONTH_START, true)
+        set(value) = prefs.edit().putBoolean(KEY_SCAN_FROM_MONTH_START, value).apply()
+
+    var scanStartDay: Int
+        get() = prefs.getInt(KEY_SCAN_START_DAY, 1).coerceIn(1, 28)
+        set(value) = prefs.edit().putInt(KEY_SCAN_START_DAY, value.coerceIn(1, 28)).apply()
+
     fun getCustomAliases(): Map<String, String> {
         val raw = prefs.getString(KEY_CUSTOM_ALIASES, "{}") ?: "{}"
         return try {
@@ -88,6 +96,8 @@ class AppPreferences(context: Context) {
         private const val KEY_AUTO_MARK_PAID = "auto_mark_paid"
         private const val KEY_NOTIFY_NEW_SMS = "notify_new_sms"
         private const val KEY_LAST_SMS_SCAN = "last_sms_scan"
+        private const val KEY_SCAN_FROM_MONTH_START = "scan_from_month_start"
+        private const val KEY_SCAN_START_DAY = "scan_start_day"
         private const val KEY_CUSTOM_ALIASES = "custom_aliases"
 
         fun parseDaysCsv(csv: String?): List<Int> {

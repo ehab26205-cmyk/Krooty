@@ -193,6 +193,8 @@ private fun KrootyRoot(viewModel: MainViewModel) {
                 onToggleFollowUp = { viewModel.setFollowUpIfUnpaid(it) },
                 onToggleAutoPaid = { viewModel.setAutoMarkPaid(it) },
                 onToggleNotifyNewSms = { viewModel.setNotifyOnNewSms(it) },
+                onToggleScanFromMonthStart = { viewModel.setScanFromMonthStart(it) },
+                onScanLast60Days = { viewModel.scanSmsInbox(daysBackOverride = 60) },
                 onAddCustomAlias = { alias, bankId -> viewModel.addCustomAlias(alias, bankId) },
                 onRemoveCustomAlias = { alias -> viewModel.removeCustomAlias(alias) },
                 onSendTestNotification = { viewModel.sendTestNotification() },
