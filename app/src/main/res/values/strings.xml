@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">كروتي</string>
+    <string name="notif_channel_reminders_name">تنبيهات مواعيد السداد</string>
+    <string name="notif_channel_reminders_desc">تنبيهات قبل موعد استحقاق كروت الائتمان ومتابعة السداد</string>
+    <string name="notif_channel_sms_name">رصد رسائل الكروت الجديدة</string>
+    <string name="notif_channel_sms_desc">إشعار فوري عند رصد كشف حساب جديد أو رسالة سداد من البنك</string>
+</resources>
